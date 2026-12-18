@@ -5,7 +5,7 @@ export const MethodStop = () => (
   <Stop
     id="about"
     name="How I build"
-    title={"AI-\u2060driven development, in four steps."}
+    title={"AI-\u2060driven development, in five steps."}
     left={
       <>
         <p className="mt-4">{method}</p>
@@ -13,7 +13,7 @@ export const MethodStop = () => (
       </>
     }
     right={
-      <ol className="grid gap-3">
+      <ol className="steps grid gap-3">
         {workflow.map(({ name, detail }, i) => (
           <li key={name}>
             <h3 className="text-xl leading-tight font-extrabold">

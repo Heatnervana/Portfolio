@@ -153,6 +153,23 @@
 .over-object body {
   cursor: pointer;
 }
+/* Dragging across the board must not select the text beside it. */
+.has-board .stop {
+  user-select: none;
+}
+.has-board [data-copy] {
+  user-select: text;
+}
+/* The letters of a stop's name can be picked up. */
+.over-letter,
+.over-letter body {
+  cursor: grab;
+}
+.holding-letter,
+.holding-letter body {
+  cursor: grabbing;
+  user-select: none;
+}
 
 /* The stops. On phones the text scrolls below the object; on wide screens it sits beside it. */
 .stop {
@@ -337,6 +354,17 @@
   }
   .stop-copy h3 {
     font-size: 1.05rem;
+  }
+  /* Each step's name runs into its text, so the list ends above the board's traces. */
+  .steps {
+    gap: 0.45rem;
+  }
+  .steps h3,
+  .steps p {
+    display: inline;
+  }
+  .steps h3::after {
+    content: " ";
   }
   .contact-form {
     grid-template-columns: 1fr 1fr;

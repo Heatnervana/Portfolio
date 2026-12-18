@@ -428,16 +428,19 @@ function agent(rig, { pins: extras = true } = {}) {
 }
 
 function method(rig) {
+  // One stair per step of the workflow: Specify, Test, Build, Secure, Check.
+  const STEP = 1.76;
+  const last = workflow.length - 1;
   const steps = workflow.map(({ name }, i) => ({
     name,
-    x: (i - 1.5) * 2.15,
-    top: 0.8 + i * 0.62,
+    x: (i - last / 2) * STEP,
+    top: 0.8 + i * 0.5,
   }));
   steps.forEach(({ name, x, top }, i) => {
-    rig.add("stairs", box(2, top, 2.6), { at: [x, top / 2 + 0.02, 0] });
-    rig.add("stairs", box(2.06, 0.1, 2.66), { at: [x, top, 0], tone: "copper" });
-    rig.decal("stairs", textTexture(name, { width: 512, height: 140 }), 1.75, 0.48, {
-      at: [x, top - 0.42, 1.32],
+    rig.add("stairs", box(STEP - 0.12, top, 2.6), { at: [x, top / 2 + 0.02, 0] });
+    rig.add("stairs", box(STEP - 0.06, 0.1, 2.66), { at: [x, top, 0], tone: "copper" });
+    rig.decal("stairs", textTexture(name, { width: 512, height: 140 }), 1.46, 0.4, {
+      at: [x, top - 0.38, 1.32],
     });
     rig.piece(`top${i}`, [x, top + 0.06, -0.25]);
   });
@@ -468,8 +471,28 @@ function method(rig) {
   rig.add("top2", box(0.7, 0.7, 0.7), { at: [0.37, 0.36, 0] });
   rig.piece("block", [steps[2].x, 0, -0.25]);
   rig.add("block", box(0.7, 0.7, 0.7), { tone: "copper" });
-  // Check: the same ring, now ticked.
-  rig.add("top3", new TorusGeometry(0.62, 0.09, 8, 32), {
+  // Secure: a shield with a keyhole.
+  const shield = new Shape();
+  shield.moveTo(-0.56, 0.6);
+  shield.lineTo(0.56, 0.6);
+  shield.lineTo(0.56, 0.05);
+  shield.quadraticCurveTo(0.5, -0.45, 0, -0.68);
+  shield.quadraticCurveTo(-0.5, -0.45, -0.56, 0.05);
+  rig.add("top3", new ExtrudeGeometry(shield, { depth: 0.16, bevelEnabled: false }), {
+    at: [0, 0.8, -0.08],
+    tone: "copper",
+  });
+  const keyhole = new Shape();
+  keyhole.absarc(0, 0.14, 0.16, -0.9, Math.PI + 0.9, false);
+  keyhole.lineTo(-0.13, -0.3);
+  keyhole.lineTo(0.13, -0.3);
+  rig.add("top3", new ExtrudeGeometry(keyhole, { depth: 0.05, bevelEnabled: false }), {
+    at: [0, 0.8, 0.08],
+    tone: "dark",
+    outline: false,
+  });
+  // Check: the same ring as the test, now ticked.
+  rig.add("top4", new TorusGeometry(0.62, 0.09, 8, 32), {
     at: [0, 0.78, 0],
     tone: "copper",
     outline: false,
@@ -483,22 +506,22 @@ function method(rig) {
     [0.36, 0.2],
     [-0.07, -0.24],
   ].forEach(([x, y], i) => (i ? tick.lineTo(x, y) : tick.moveTo(x, y)));
-  rig.add("top3", new ExtrudeGeometry(tick, { depth: 0.12, bevelEnabled: false }), {
+  rig.add("top4", new ExtrudeGeometry(tick, { depth: 0.12, bevelEnabled: false }), {
     at: [0, 0.74, -0.06],
     tone: "ink",
   });
 
   // The method itself, on a sign over the first steps.
-  for (const x of [-3.75, -0.6]) {
+  for (const x of [-4.2, -1.1]) {
     rig.add("sign", box(0.1, 3.9, 0.1), { at: [x, 1.95, -1.05], tone: "copper" });
   }
-  rig.add("sign", box(3.7, 0.82, 0.14), { at: [-2.18, 3.75, -1], tone: "ink" });
+  rig.add("sign", box(3.7, 0.82, 0.14), { at: [-2.65, 3.75, -1], tone: "ink" });
   rig.decal(
     "sign",
     textTexture("AI-driven development", { width: 1024, height: 190 }),
     3.5,
     0.65,
-    { at: [-2.18, 3.75, -0.92], tone: "mask" },
+    { at: [-2.65, 3.75, -0.92], tone: "mask" },
   );
 
   rig.piece("spark");
@@ -508,20 +531,21 @@ function method(rig) {
     rig.piece("block").position.y =
       steps[2].top + 1.15 + Math.abs(wave(time, 1.6)) * 0.45;
     rig.piece("top1").rotation.y = wave(time, 0.9) * 0.35;
-    rig.piece("top3").rotation.y = wave(time, 0.9, 1) * 0.35;
+    rig.piece("top3").rotation.y = wave(time, 0.9, 0.5) * 0.35;
+    rig.piece("top4").rotation.y = wave(time, 0.9, 1) * 0.35;
     // A signal hops from step to step, then starts again.
-    const t = (time * 0.75) % 4;
+    const t = (time * 0.75) % steps.length;
     const from = Math.floor(t);
     const hop = Math.min(1, (t - from) * 1.5);
     const a = steps[from];
-    const c = steps[Math.min(from + 1, 3)];
+    const c = steps[Math.min(from + 1, last)];
     const spark = rig.piece("spark");
     spark.position.set(
       a.x + (c.x - a.x) * hop,
       a.top + (c.top - a.top) * hop + 0.25 + Math.sin(hop * Math.PI) * 0.9,
       1.05,
     );
-    spark.visible = !(from === 3 && hop === 1);
+    spark.visible = !(from === last && hop === 1);
   };
 }
 

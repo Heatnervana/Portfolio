@@ -1,7 +1,7 @@
 // The stops along the board, in order. Each one is a real circuit-board colour.
 //   mask    the board itself      ground  the space around it (behind the text)
 //   ink     text and silkscreen   copper  traces, pads and highlights
-//   print   the words printed on the board: regular weight first, bold second
+//   print   the name standing on the board in block letters: regular weight first, bold second
 export const stops = [
   {
     id: "hero",

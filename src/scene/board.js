@@ -25,8 +25,9 @@ import { aiTools } from "../data/site";
 import { projectLooks, PROJECTS, stops } from "../data/stops";
 import { seededRandom } from "../library/circuit";
 import { journey, lookOf, visitProject } from "../library/journey";
+import { createLetters } from "./letters";
 import { objects, SHOWCASE, SLOT } from "./objects";
-import { createRig, drawTexture, printTexture } from "./rig";
+import { createRig, drawTexture } from "./rig";
 
 const SPACING = 17;
 const BACK = -14;
@@ -406,25 +407,22 @@ export async function createBoard(canvas, { still, onChip }) {
     ...projectLooks.map((stop) => ({ stop, i: PROJECTS, project: stop.id })),
   ];
   const isShown = ({ project }) => project === undefined || project === journey.swap.to;
+  const OBJECT_Z = -0.4;
+  const NAME_Z = 5.2;
+  const letters = createLetters({ tint, camera, front: FRONT - 0.3, back: BACK });
   const stations = places.map(({ stop, i, project }) => {
     const { build, height, dots, reach = 2.7 } = objects[stop.id];
     const rig = createRig({ stop, shared, random, height, dots });
     const move = build(rig);
     rig.build();
-    rig.root.position.set(i * SPACING, 0, -0.4);
-    const label = new Mesh(
-      new PlaneGeometry(1, 1),
-      new MeshBasicMaterial({
-        map: printTexture(stop.print),
-        color: stop.ink,
-        transparent: true,
-        depthWrite: false,
-      }),
-    );
-    label.rotation.x = -Math.PI / 2;
-    label.position.set(i * SPACING, 0.02, 5.15);
-    scene.add(rig.root, label);
-    return { i, project, rig, move, label, reach, level: 0, push: 0, show: 0 };
+    rig.root.position.set(i * SPACING, 0, OBJECT_Z);
+    const name = letters.add(stop.print, {
+      x: i * SPACING,
+      z: NAME_Z,
+      object: { reach, height, z: OBJECT_Z },
+    });
+    scene.add(rig.root, name.group);
+    return { i, project, rig, move, name, reach, level: 0, push: 0, show: 0 };
   });
 
   const tools = await createTools(shared);
@@ -435,6 +433,7 @@ export async function createBoard(canvas, { still, onChip }) {
   const sway = { x: 0, y: 0 };
   const ray = new Raycaster();
   const ndc = new Vector2();
+  const spot = new Vector2();
   const facing = new Plane(new Vector3(0, 0, 1), -0.4);
   const hit = new Vector3();
   let picked = -1;
@@ -463,8 +462,12 @@ export async function createBoard(canvas, { still, onChip }) {
     camera.setViewOffset(width, sceneHeight, 0, -header, width, height);
     camera.updateProjectionMatrix();
     shared.uSize.value = ((sceneHeight * ratio) / (2 * half)) * 0.023;
-    stations.forEach(({ label }) => label.scale.set(narrow ? 9 : 10.6, (narrow ? 9 : 10.6) * 0.31, 1));
+    letters.setScale(narrow ? 0.76 : 1, narrow ? 4.6 : 7.4);
   };
+
+  // Where an event is on the screen, the way the camera counts it: -1 to 1 each way.
+  const spotOf = ({ clientX, clientY }) =>
+    spot.set((clientX / window.innerWidth) * 2 - 1, 1 - (clientY / window.innerHeight) * 2);
 
   const locate = () => {
     ndc.set(pointer.x * 2 - 1, 1 - pointer.y * 2);
@@ -510,8 +513,9 @@ export async function createBoard(canvas, { still, onChip }) {
     shared.uPointer.value.copy(found || hit.set(0, -99, 0));
 
     const leaving = stations.some((station) => !isShown(station) && station.show > 0);
+    let standing = null;
     stations.forEach((station) => {
-      const { i, project, rig, move, label } = station;
+      const { i, project, rig, move, name } = station;
       // The old object sinks into the board before the new one is printed.
       if (!isShown(station)) station.show = still ? 0 : Math.max(0, station.show - delta * 2.6);
       else if (project === undefined || !leaving || still) station.show = 1;
@@ -521,14 +525,17 @@ export async function createBoard(canvas, { still, onChip }) {
       station.level = still ? goal : Math.min(goal, station.level + delta * rig.height * 1.1);
       rig.uniforms.uLevel.value = station.level;
       rig.root.visible = away < 0.6 && station.show > 0;
-      label.material.opacity = clamp01((0.98 - away) * 8) * ease(station.show);
-      label.visible = label.material.opacity > 0;
+      const printed = ease(clamp01((0.9 - away) * 2.4)) * ease(station.show);
+      name.show(still ? Math.round(printed) : printed);
+      if (printed > 0.5) standing = name;
       station.push += ((away < 0.2 ? 1 : 0) - station.push) * 0.08;
       rig.uniforms.uPush.value = station.push;
       if (!rig.root.visible) return;
       const turn = move(time, { toolsOpen, picked })?.turn ?? 0;
       rig.root.rotation.y = turn + sway.x * 0.5 + (still ? 0 : Math.sin(time * 0.5) * 0.05);
     });
+    letters.focus(standing);
+    if (!still) letters.step(delta);
     tools.group.visible = position < 0.5;
     tools.update(delta, toolsOpen, still);
     renderer.render(scene, camera);
@@ -560,22 +567,58 @@ export async function createBoard(canvas, { still, onChip }) {
     return SHOWCASE.findIndex((mini) => Math.abs(x - mini.x) < SLOT / 2);
   };
 
+  // The letters of a name can be picked up. A finger gets a little room for error.
+  const root = document.documentElement;
+  const taken = (event) =>
+    event.target.closest?.("a, button, input, textarea, dialog, [data-copy]");
+  const slopOf = (event) => (event.pointerType === "mouse" ? 0 : 14);
+  let dropped = 0;
+  const pressed = { x: 0, y: 0 };
+  const onDown = (event) => {
+    pressed.x = event.clientX;
+    pressed.y = event.clientY;
+    if (still || event.button || taken(event)) return;
+    if (!letters.grab(spotOf(event), slopOf(event))) return;
+    root.classList.add("holding-letter");
+    event.preventDefault();
+  };
+  const onUp = () => {
+    if (!letters.holding()) return;
+    letters.release();
+    root.classList.remove("holding-letter");
+    dropped = performance.now();
+  };
+  // Touching a letter must not scroll the page, or it could never be dragged.
+  const onTouch = (event) => {
+    if (still || taken(event) || event.touches.length !== 1) return;
+    if (letters.touching(spotOf(event.touches[0]), 14)) event.preventDefault();
+  };
+
   const onMove = (event) => {
     pointer.x = event.clientX / window.innerWidth;
     pointer.y = event.clientY / window.innerHeight;
     pointer.inside = event.pointerType === "mouse";
+    if (letters.holding()) {
+      letters.drag(spotOf(event));
+      return;
+    }
     if (!pointer.inside) return;
-    const free = !event.target.closest?.("a, button, input, textarea, dialog, [data-copy]");
-    const over = free ? overObject() : -1;
+    const free = !taken(event);
+    const onLetter = free && !still && letters.over(spotOf(event));
+    root.classList.toggle("over-letter", onLetter);
+    const over = free && !onLetter ? overObject() : -1;
     picked = pickProject(over);
-    document.documentElement.classList.toggle("over-object", over >= 0);
+    root.classList.toggle("over-object", over >= 0);
     onChip("hover", over === 0);
   };
   const onLeave = () => {
     pointer.inside = false;
   };
   const onClick = (event) => {
-    if (event.target.closest?.("a, button, input, textarea, dialog, [data-copy]")) return;
+    // Letting go of a letter is not a click on what is behind it.
+    if (taken(event) || performance.now() - dropped < 400) return;
+    // Nor is a drag across the board that happened to miss the letters.
+    if (Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > 10) return;
     pointer.x = event.clientX / window.innerWidth;
     pointer.y = event.clientY / window.innerHeight;
     const over = overObject();
@@ -590,6 +633,10 @@ export async function createBoard(canvas, { still, onChip }) {
   observer.observe(canvas);
   resize();
   window.addEventListener("pointermove", onMove, { passive: true });
+  window.addEventListener("pointerdown", onDown);
+  window.addEventListener("pointerup", onUp);
+  window.addEventListener("pointercancel", onUp);
+  window.addEventListener("touchstart", onTouch, { passive: false });
   document.documentElement.addEventListener("pointerleave", onLeave);
   window.addEventListener("click", onClick);
   frame = requestAnimationFrame(loop);
@@ -599,6 +646,11 @@ export async function createBoard(canvas, { still, onChip }) {
     cancelAnimationFrame(frame);
     observer.disconnect();
     window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerdown", onDown);
+    window.removeEventListener("pointerup", onUp);
+    window.removeEventListener("pointercancel", onUp);
+    window.removeEventListener("touchstart", onTouch);
+    root.classList.remove("over-letter", "holding-letter");
     document.documentElement.removeEventListener("pointerleave", onLeave);
     window.removeEventListener("click", onClick);
     document.documentElement.classList.remove("over-object");

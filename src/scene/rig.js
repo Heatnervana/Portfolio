@@ -174,10 +174,7 @@ export function drawTexture(width, height, draw) {
   return texture;
 }
 
-// One family in three weights: signs, and the two halves of a stop's name.
 export const SANS = '800 100px "Archivo Variable", sans-serif';
-const REGULAR = '400 100px "Archivo Variable", sans-serif';
-const BOLD = '700 100px "Archivo Variable", sans-serif';
 const sized = (font, size) => font.replace("100px", `${size}px`);
 
 // One line of text, as large as fits.
@@ -191,29 +188,6 @@ export const textTexture = (text, { width = 512, height = 128, font = SANS } = {
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#fff";
     ctx.fillText(text, width / 2, height * 0.54);
-  });
-
-// The name of a stop: a regular word and a bold one on the same line.
-export const printTexture = ([regular, bold]) =>
-  drawTexture(2048, 420, (ctx, width, height) => {
-    const measure = (size) => {
-      ctx.letterSpacing = `${size * -0.025}px`;
-      ctx.font = sized(REGULAR, size);
-      const a = ctx.measureText(regular).width;
-      ctx.font = sized(BOLD, size);
-      return [a, ctx.measureText(bold).width, size * 0.22];
-    };
-    const unit = measure(100).reduce((sum, v) => sum + v, 0);
-    const size = Math.min(height * 0.72, (width * 0.9 * 100) / unit);
-    const [a, b, gap] = measure(size);
-    const x = (width - a - b - gap) / 2;
-    const y = height * 0.74;
-    ctx.fillStyle = "#fff";
-    ctx.letterSpacing = `${size * -0.025}px`;
-    ctx.font = sized(REGULAR, size);
-    ctx.fillText(regular, x, y);
-    ctx.font = sized(BOLD, size);
-    ctx.fillText(bold, x + a + gap, y);
   });
 
 // Signs and dark parts stay clean so what is written on them can be read.

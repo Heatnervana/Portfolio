@@ -2,7 +2,8 @@
 
 My portfolio, built as one long 3D circuit board. Scrolling moves a camera
 along the board from stop to stop, and each stop prints its own object out of
-the board.
+the board. The name of each stop stands on the board in block letters that you
+can pick up and throw.
 
 ![The Start stop: a chip with the initials JP floating above a blue circuit board](docs/preview.jpg)
 
@@ -12,7 +13,7 @@ the board.
 |---|---|
 | Start | Who I am. The chip opens to show the AI tools I build with. |
 | Projects | Four entries. Pick one and the board changes colour and prints that project. |
-| Method | How I build: AI-driven development, with spec-driven and test-driven development. |
+| Method | How I build: AI-driven development in five steps, from the spec to a security audit and final check. |
 | Toolkit | The tools and skills I use, as 16 chips. |
 | Contact | A contact form and my links. |
 
@@ -27,6 +28,7 @@ the board.
 
 - [React 19](https://react.dev) and [Vite 7](https://vite.dev)
 - [three.js](https://threejs.org) for the 3D board
+- [cannon-es](https://pmndrs.github.io/cannon-es/) for the physics of the block letters
 - [Tailwind CSS 4](https://tailwindcss.com) for the page styles
 - [Lenis](https://lenis.darkroom.engineering) for smooth scrolling
 - [Archivo](https://fonts.google.com/specimen/Archivo), served from the site itself
@@ -55,6 +57,7 @@ Then open http://localhost:5173.
 |---|---|
 | Name, role, CV, email, links, projects, skills | `src/data/site.js` |
 | Stop names and colours | `src/data/stops.js` |
+| How the block letters look and behave | `src/scene/letters.js` |
 | The 3D objects | `src/scene/objects.js` |
 | Camera, board and traces | `src/scene/board.js` |
 | Page styles | `src/index.css` |
@@ -62,8 +65,17 @@ Then open http://localhost:5173.
 In `src/data/site.js`, any value left as `null` shows a labelled placeholder
 on the site, such as "CV not added".
 
+The block letters are built from letter shapes stored in
+`src/scene/glyphs.json`. It holds capitals, digits and `& + - . ! ? '`. To add
+a character or change the weights, edit `scripts/make-glyphs.mjs` and run:
+
+```sh
+node scripts/make-glyphs.mjs
+```
+
 ## Accessibility
 
 - All content is real text, so it works with a screen reader and the keyboard.
-- With "reduce motion" turned on, the camera does not travel and objects do not animate.
+- With "reduce motion" turned on, the camera does not travel, objects do not animate
+  and the block letters stay in place.
 - Without WebGL, the site shows the text on plain colour and leaves out the 3D board.

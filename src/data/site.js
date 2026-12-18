@@ -67,6 +67,11 @@ export const workflow = [
       "AI-driven development (AIDD): Claude Code and Codex write code with me, using agent skills and MCP tools.",
   },
   {
+    name: "Secure",
+    detail:
+      "Security audit: AI-written code is checked for common flaws, risky dependencies and leaked secrets.",
+  },
+  {
     name: "Check",
     detail:
       "The result is tested and reviewed against the spec before it counts as done.",
