@@ -1,16 +1,69 @@
-# React + Vite
+# John Patrick Yadao: portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+My portfolio, built as one long 3D circuit board. Scrolling moves a camera
+along the board from stop to stop, and each stop prints its own object out of
+the board.
 
-Currently, two official plugins are available:
+![The Start stop: a chip with the initials JP floating above a blue circuit board](docs/preview.jpg)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## The stops
 
-## React Compiler
+| Stop | What is there |
+|---|---|
+| Start | Who I am. The chip opens to show the AI tools I build with. |
+| Projects | Four entries. Pick one and the board changes colour and prints that project. |
+| Method | How I build: AI-driven development, with spec-driven and test-driven development. |
+| Toolkit | The tools and skills I use, as 16 chips. |
+| Contact | A contact form and my links. |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Projects shown
 
-## Expanding the ESLint configuration
+- **Voucher Tracking System**: a web app that finds an office's payment vouchers in one search.
+- **TindahanPOS**: a point of sale for sari-sari stores that works without internet.
+- **Sakay Lakad**: a travel app that shows how to get somewhere, ride by ride.
+- **AI Agents**: what chatbots, AI agents and RAG chatbots each do.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Built with
+
+- [React 19](https://react.dev) and [Vite 7](https://vite.dev)
+- [three.js](https://threejs.org) for the 3D board
+- [Tailwind CSS 4](https://tailwindcss.com) for the page styles
+- [Lenis](https://lenis.darkroom.engineering) for smooth scrolling
+- [Archivo](https://fonts.google.com/specimen/Archivo), served from the site itself
+
+## Run it on your computer
+
+You need [Node.js](https://nodejs.org) 20.19 or newer.
+
+```sh
+npm install
+npm run dev
+```
+
+Then open http://localhost:5173.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the site with live reload |
+| `npm run build` | Builds the finished site into `dist/` |
+| `npm run preview` | Serves the built site to check it |
+| `npm run lint` | Checks the code with ESLint |
+
+## Where to change things
+
+| To change | Edit |
+|---|---|
+| Name, role, CV, email, links, projects, skills | `src/data/site.js` |
+| Stop names and colours | `src/data/stops.js` |
+| The 3D objects | `src/scene/objects.js` |
+| Camera, board and traces | `src/scene/board.js` |
+| Page styles | `src/index.css` |
+
+In `src/data/site.js`, any value left as `null` shows a labelled placeholder
+on the site, such as "CV not added".
+
+## Accessibility
+
+- All content is real text, so it works with a screen reader and the keyboard.
+- With "reduce motion" turned on, the camera does not travel and objects do not animate.
+- Without WebGL, the site shows the text on plain colour and leaves out the 3D board.
