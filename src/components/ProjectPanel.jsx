@@ -1,59 +1,8 @@
-import {
-  Bot,
-  Bus,
-  ClipboardCheck,
-  Clock,
-  Download,
-  FileSearch,
-  HandCoins,
-  History,
-  MessageCircle,
-  MessageSquareText,
-  Printer,
-  Route,
-  Save,
-  ScanBarcode,
-  ScanText,
-  Search,
-  Upload,
-  UserRound,
-  Wallet,
-  Wrench,
-  X,
-} from "lucide-react";
+import { Bot, Search, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { lookOf } from "../library/journey";
+import { icons } from "../library/icons";
+import { lookOf, textOn } from "../library/journey";
 import { lockScroll, prefersReducedMotion } from "../library/motion";
-
-// The icon names that src/data/site.js may use for a step or a kind of work.
-const icons = {
-  ask: MessageCircle,
-  barcode: ScanBarcode,
-  bot: Bot,
-  bus: Bus,
-  clock: Clock,
-  download: Download,
-  find: FileSearch,
-  history: History,
-  pay: HandCoins,
-  person: UserRound,
-  print: Printer,
-  reply: MessageSquareText,
-  review: ClipboardCheck,
-  route: Route,
-  save: Save,
-  scan: ScanText,
-  search: Search,
-  tool: Wrench,
-  upload: Upload,
-  wallet: Wallet,
-};
-
-// Dark text on a light colour, white on a dark one.
-function textOn(hex) {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  return r * 0.299 + g * 0.587 + b * 0.114 > 150 ? "#0e1116" : "#ffffff";
-}
 
 // True once the element has scrolled into view inside the panel.
 function useSeen(threshold = 0.35) {

@@ -1,11 +1,34 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { projects } from "../data/site";
-import { useProject, visit, visitProject } from "../library/journey";
+import { lookOf, useProject, visit, visitProject } from "../library/journey";
 import { Stop } from "./Stop";
 
 const kindOf = ({ category, status }) =>
   [category, status].filter(Boolean).join(", ");
+
+// One project in the list. The two bands are its colour code, like the bands on a resistor:
+// the colour the board turns when it is opened, and the colour of its traces.
+const ProjectRow = ({ project }) => {
+  const look = lookOf(project.id);
+  return (
+    <li>
+      <button
+        type="button"
+        className="project-row"
+        style={{ "--band-board": look.mask, "--band-trace": look.copper }}
+        onClick={() => visitProject(project.id)}
+      >
+        <span className="project-bands" aria-hidden="true" />
+        <span className="project-row-head">
+          <span className="project-row-name">{project.name}</span>
+          {project.status && <span className="project-row-status">{project.status}</span>}
+        </span>
+        <span className="project-row-line">{project.tagline}</span>
+      </button>
+    </li>
+  );
+};
 
 // All of them side by side.
 const overview = {
@@ -19,23 +42,9 @@ const overview = {
     </p>
   ),
   right: (
-    <ul className="grid gap-2">
+    <ul className="project-rows">
       {projects.map((project) => (
-        <li key={project.id}>
-          <button
-            type="button"
-            className="project-link"
-            onClick={() => visitProject(project.id)}
-          >
-            <span>
-              <span className="block text-xl leading-tight font-extrabold">
-                {project.name}
-              </span>
-              {kindOf(project)}
-            </span>
-            <ArrowRight size={22} aria-hidden="true" className="flex-none" />
-          </button>
-        </li>
+        <ProjectRow key={project.id} project={project} />
       ))}
     </ul>
   ),

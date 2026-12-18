@@ -32,6 +32,12 @@ const toCss = (light) =>
     .join(" ")})`;
 const mixed = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 
+// Dark text on a light colour, white on a dark one.
+export function textOn(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+  return r * 0.299 + g * 0.587 + b * 0.114 > 150 ? "#0e1116" : "#ffffff";
+}
+
 export const lookOf = (project) =>
   projectLooks.find(({ id }) => id === project) ?? stops[PROJECTS];
 

@@ -54,7 +54,7 @@ export const workflow = [
   {
     name: "Specify",
     detail:
-      "Spec-driven development (SDD): I write down what it should do before any code, using Spec Kit.",
+      "Spec-driven development (SDD): I write down what it should do, including its security rules, then plan it and split it into tasks with Spec Kit.",
   },
   {
     name: "Test",
@@ -80,13 +80,13 @@ export const workflow = [
 
 // One entry per project. What each field is for:
 //   category   the kind of work, e.g. "Web app" or "Networking"
-//   status     where it stands, e.g. "in use", "prototype" or "finished"
+//   status     optional: where it stands, e.g. "in use" or "prototype". null shows nothing
 //   tagline    one line: what it does for someone
 //   summary    two or three sentences: the problem, and what you built
 //   facts      up to three specifics, e.g. { value: "40", label: "PCs supported" }
 //   kinds      the types of work it covers, shown instead of facts
 //   steps      how it works from start to finish, in order. Each has a one- or two-word
-//              title, a sentence, and an icon named in src/components/ProjectPanel.jsx
+//              title, a sentence, and an icon named in src/library/icons.js
 //   role       what you did yourself
 //   image      a file in /public, e.g. "/projects/inventory.jpg", or null for no picture
 //   wideImage  optional landscape picture for the opened project
@@ -95,7 +95,7 @@ export const projects = [
     id: "voucher-tracking",
     name: "Voucher Tracking System",
     category: "Web app",
-    status: "in use",
+    status: null,
     tagline: "Finds an office's payment vouchers in one search.",
     summary:
       "A shared library for scanned payment vouchers. Staff search by voucher number, check number or payee and open the PDF from an office PC or phone. Text recognition reads the amount from each scan, and anything it can't read is flagged for an administrator to fill in.",
@@ -140,7 +140,7 @@ export const projects = [
     id: "tindahan-pos",
     name: "TindahanPOS",
     category: "Desktop app",
-    status: "working prototype",
+    status: null,
     tagline: "A point of sale for sari-\u2060sari stores that works without internet.",
     summary:
       "A Windows till for small Philippine stores, built to keep selling through brownouts and dropped connections. It handles barcode scans, items sold by piece, pack or weight, cash, and recorded GCash or Maya payments. It has not been used in a real store yet.",
@@ -185,7 +185,7 @@ export const projects = [
     id: "sakay-lakad",
     name: "Sakay Lakad",
     category: "Mobile app",
-    status: "early demo",
+    status: null,
     tagline: "Shows you how to get there, ride by ride.",
     summary:
       "A travel app for finding places in the Philippines and the way to reach them. Each route lists what to ride, the sign to look for, where to get off, and the cost and time. The demo uses made-up places and runs in the browser while the Android version is being set up.",
