@@ -5,7 +5,7 @@ along the board from stop to stop, and each stop prints its own object out of
 the board. The name of each stop stands on the board in block letters that you
 can pick up and throw.
 
-![The Start stop: a chip with the initials JP floating above a blue circuit board](docs/preview.jpg)
+![The Start stop: a chip with the initials JP floating above a cream circuit board](docs/preview.jpg)
 
 ## The stops
 
@@ -16,6 +16,9 @@ can pick up and throw.
 | Method | How I build: AI-driven development in five steps, from the spec to a security audit and final check. |
 | Toolkit | The tools and skills I use, as 16 chips. |
 | Contact | A contact form and my links. |
+
+Scroll to travel along the board, click a stop on the rail at the bottom, or
+press the left and right arrow keys to go one stop back or forward.
 
 ## Projects shown
 
@@ -62,8 +65,9 @@ Then open http://localhost:5173.
 | Camera, board and traces | `src/scene/board.js` |
 | Page styles | `src/index.css` |
 
-In `src/data/site.js`, any value left as `null` shows a labelled placeholder
-on the site, such as "CV not added".
+In `src/data/site.js`, any value left as `null` is left off the site until it
+is filled in. The contact form needs an email address or a form service
+before it can send.
 
 The block letters are built from letter shapes stored in
 `src/scene/glyphs.json`. It holds capitals, digits and `& + - . ! ? '`. To add

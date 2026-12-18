@@ -1,10 +1,13 @@
 import { socials } from "../data/site";
 
-export const SocialLinks = ({ className = "" }) => (
-  <ul className={`flex flex-wrap gap-x-6 gap-y-2 ${className}`}>
-    {socials.map(({ name, url }) => (
-      <li key={name}>
-        {url ? (
+// Only the profiles that have a link are listed.
+const linked = socials.filter(({ url }) => url);
+
+export const SocialLinks = ({ className = "" }) =>
+  linked.length > 0 && (
+    <ul className={`flex flex-wrap gap-x-6 gap-y-2 ${className}`}>
+      {linked.map(({ name, url }) => (
+        <li key={name}>
           <a
             href={url}
             target="_blank"
@@ -13,10 +16,7 @@ export const SocialLinks = ({ className = "" }) => (
           >
             {name}
           </a>
-        ) : (
-          <span className="inline-block py-1">{name}: link not added</span>
-        )}
-      </li>
-    ))}
-  </ul>
-);
+        </li>
+      ))}
+    </ul>
+  );

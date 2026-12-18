@@ -1,5 +1,5 @@
 // Everything you need to edit lives in this file.
-// Any value left as null shows a labelled placeholder on the site.
+// Any value left as null is left off the site until it is filled in.
 
 export const profile = {
   firstName: "John",
@@ -85,9 +85,10 @@ export const workflow = [
 //   summary    two or three sentences: the problem, and what you built
 //   facts      up to three specifics, e.g. { value: "40", label: "PCs supported" }
 //   kinds      the types of work it covers, shown instead of facts
-//   steps      how it works from start to finish, in order
+//   steps      how it works from start to finish, in order. Each has a one- or two-word
+//              title, a sentence, and an icon named in src/components/ProjectPanel.jsx
 //   role       what you did yourself
-//   image      a file in /public, e.g. "/projects/inventory.jpg"
+//   image      a file in /public, e.g. "/projects/inventory.jpg", or null for no picture
 //   wideImage  optional landscape picture for the opened project
 export const projects = [
   {
@@ -104,17 +105,36 @@ export const projects = [
       { value: "Private", label: "Runs on the office's own PC" },
     ],
     steps: [
-      "An administrator uploads a batch of voucher PDFs.",
-      "The system reads the amount on each first page in the background.",
-      "The administrator checks the batch, corrects anything unclear and saves it.",
-      "Staff search the library and open the voucher they need.",
-      "Deleted vouchers go to a recycle bin, and changes are kept in an activity history.",
+      {
+        icon: "upload",
+        title: "Upload",
+        detail: "An administrator uploads a batch of voucher PDFs.",
+      },
+      {
+        icon: "scan",
+        title: "Read",
+        detail: "The system reads the amount on each first page in the background.",
+      },
+      {
+        icon: "review",
+        title: "Review",
+        detail: "The administrator checks the batch, corrects anything unclear and saves it.",
+      },
+      {
+        icon: "search",
+        title: "Search",
+        detail: "Staff search the library and open the voucher they need.",
+      },
+      {
+        icon: "history",
+        title: "Keep track",
+        detail: "Deleted vouchers go to a recycle bin, and changes are kept in an activity history.",
+      },
     ],
     role: "Sole developer, AI-driven with Codex, SDD and TDD",
     tech: ["Laravel", "PHP", "SQLite", "Tailwind CSS", "Vite", "Tesseract OCR"],
     image: null,
     liveUrl: null,
-    codeUrl: null,
   },
   {
     id: "tindahan-pos",
@@ -130,17 +150,36 @@ export const projects = [
       { value: "5,000", label: "Products in speed tests" },
     ],
     steps: [
-      "The cashier opens a shift with the starting cash.",
-      "Items are scanned or searched, then added to the cart.",
-      "The cashier takes payment and the till works out the change.",
-      "The whole sale is saved in one step, so a power cut can't leave half a sale.",
-      "The receipt prints after saving, and the shift closes with a cash count.",
+      {
+        icon: "wallet",
+        title: "Open the shift",
+        detail: "The cashier opens a shift with the starting cash.",
+      },
+      {
+        icon: "barcode",
+        title: "Scan",
+        detail: "Items are scanned or searched, then added to the cart.",
+      },
+      {
+        icon: "pay",
+        title: "Take payment",
+        detail: "The cashier takes payment and the till works out the change.",
+      },
+      {
+        icon: "save",
+        title: "Save",
+        detail: "The whole sale is saved in one step, so a power cut can't leave half a sale.",
+      },
+      {
+        icon: "print",
+        title: "Print and close",
+        detail: "The receipt prints after saving, and the shift closes with a cash count.",
+      },
     ],
     role: "Sole developer, AI-driven with Claude Code, Spec Kit and TDD",
     tech: ["Electron", "React", "TypeScript", "SQLite", "Tailwind CSS"],
     image: null,
     liveUrl: null,
-    codeUrl: "https://github.com/Heatnervana/TINDAHANPOS",
   },
   {
     id: "sakay-lakad",
@@ -156,18 +195,36 @@ export const projects = [
       { value: "No account", label: "Needed to save a route" },
     ],
     steps: [
-      "Search for a place or browse by category.",
-      "Choose to commute or use your own vehicle.",
-      "Check the fare, travel time and effort before leaving.",
-      "Follow the numbered steps from ride to ride.",
-      "Save the route to the device and open it later without a connection.",
+      {
+        icon: "search",
+        title: "Find a place",
+        detail: "Search for a place or browse by category.",
+      },
+      {
+        icon: "bus",
+        title: "Pick how to go",
+        detail: "Choose to commute or use your own vehicle.",
+      },
+      {
+        icon: "clock",
+        title: "Check the trip",
+        detail: "Check the fare, travel time and effort before leaving.",
+      },
+      {
+        icon: "route",
+        title: "Ride by ride",
+        detail: "Follow the numbered steps from ride to ride.",
+      },
+      {
+        icon: "download",
+        title: "Keep the route",
+        detail: "Save the route to the device and open it later without a connection.",
+      },
     ],
     role: "Sole developer, AI-driven with Codex and written specs",
     tech: ["React Native", "Expo", "TypeScript", "SQLite", "Zod"],
-    image: "/projects/sakay-lakad-directions.png",
-    wideImage: "/projects/sakay-lakad-explore.png",
+    image: null,
     liveUrl: null,
-    codeUrl: "https://github.com/Heatnervana/SAKAY-LAKAD",
   },
   {
     id: "ai-agents",
@@ -180,30 +237,52 @@ export const projects = [
     facts: [],
     kinds: [
       {
+        icon: "ask",
         name: "Chatbots",
         detail: "Answer common questions in plain language, at any hour.",
       },
       {
+        icon: "bot",
         name: "AI agents",
         detail: "Plan the steps and use tools through MCP to finish a task.",
       },
       {
+        icon: "find",
         name: "RAG chatbots",
         detail: "Search your files first, then answer from what they find.",
       },
     ],
     steps: [
-      "Someone asks a question or gives a task.",
-      "The assistant searches the documents for the parts that matter.",
-      "If the task needs an action, it picks a tool and uses it.",
-      "It replies, and shows which document the answer came from.",
-      "If it can't find an answer, it says so and passes the question to a person.",
+      {
+        icon: "ask",
+        title: "Ask",
+        detail: "Someone asks a question or gives a task.",
+      },
+      {
+        icon: "find",
+        title: "Look up",
+        detail: "The assistant searches the documents for the parts that matter.",
+      },
+      {
+        icon: "tool",
+        title: "Act",
+        detail: "If the task needs an action, it picks a tool and uses it.",
+      },
+      {
+        icon: "reply",
+        title: "Answer",
+        detail: "It replies, and shows which document the answer came from.",
+      },
+      {
+        icon: "person",
+        title: "Hand over",
+        detail: "If it can't find an answer, it says so and passes the question to a person.",
+      },
     ],
-    role: null,
+    role: "Sole developer, AI-driven with Claude Code",
     tech: ["LLMs", "RAG", "MCP", "Agent skills", "Python"],
     image: null,
     liveUrl: null,
-    codeUrl: null,
   },
 ];
 

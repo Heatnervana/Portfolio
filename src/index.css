@@ -15,9 +15,9 @@
 
 @layer base {
   html {
-    --ground: #1b41c9;
-    --ink: #ffffff;
-    --copper: #ffc94a;
+    --ground: #e7dbbf;
+    --ink: #0e1116;
+    --copper: #1b41c9;
     background: var(--ground);
   }
   html.lenis {
@@ -102,10 +102,6 @@
 }
 .btn-ink:hover {
   background: var(--color-slate);
-}
-.btn-missing {
-  border: 2px dashed currentColor;
-  font-weight: 500;
 }
 /* Buttons on the board take their colours from the current stop. */
 .btn-solid {
@@ -228,10 +224,110 @@
   font: inherit;
   letter-spacing: inherit;
   text-align: left;
+}
+.role-text {
   text-decoration: underline;
   text-decoration-color: var(--copper);
   text-decoration-thickness: 3px;
   text-underline-offset: 7px;
+}
+/* The arrow shows that the role opens something. It turns over when open. */
+.role-hint {
+  display: inline;
+  width: 0.7em;
+  height: 0.7em;
+  margin-left: 0.3em;
+  vertical-align: -0.04em;
+  color: var(--copper);
+  transition: transform 0.3s var(--ease-swift);
+}
+.role[aria-expanded="true"] .role-hint {
+  transform: rotate(180deg);
+}
+/* On the narrowest phones the role and its arrow still fit on one line. */
+@media (max-width: 22rem) {
+  .role {
+    font-size: 0.92em;
+  }
+}
+/* Room for a finger. */
+@media (pointer: coarse) {
+  .role {
+    padding-block: 0.45rem;
+  }
+  .top-bar .link {
+    padding-block: 0.65rem;
+  }
+}
+/* Shown while the 3D board downloads. It waits a moment, so a fast connection never sees it. */
+.board-loading {
+  position: fixed;
+  /* In the space the board is about to fill, clear of the text. */
+  top: 27%;
+  left: 50%;
+  z-index: 10;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  transform: translate(-50%, -50%);
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  animation: loading-in 0.3s 0.4s forwards;
+}
+.board-loading svg {
+  width: 3.25rem;
+  height: 3.25rem;
+}
+.board-loading rect {
+  fill: var(--ink);
+}
+.board-loading line {
+  stroke: var(--copper);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.25;
+  animation: loading-pin 1.2s infinite;
+}
+/* On a wide screen the chip appears lower down. */
+@media (min-width: 75rem) {
+  .board-loading {
+    top: 42%;
+  }
+}
+@keyframes loading-in {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes loading-pin {
+  0%,
+  30%,
+  100% {
+    opacity: 0.25;
+  }
+  10% {
+    opacity: 1;
+  }
+}
+/* For keyboard users: the first Tab press offers a way past the header. */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 40;
+  padding: 0.7rem 1rem;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--ground);
+  font-weight: 650;
+  transform: translateY(-300%);
+}
+.skip-link:focus {
+  transform: none;
 }
 .role:hover {
   color: var(--copper);
@@ -355,16 +451,29 @@
   .stop-copy h3 {
     font-size: 1.05rem;
   }
-  /* Each step's name runs into its text, so the list ends above the board's traces. */
+  /* Each step's name runs into its text, so the list ends above the board's traces.
+     The kinds of work in a project do the same. */
   .steps {
     gap: 0.45rem;
   }
   .steps h3,
-  .steps p {
+  .steps p,
+  .kinds dt,
+  .kinds dd {
     display: inline;
   }
-  .steps h3::after {
+  .steps h3::after,
+  .kinds dt::after {
     content: " ";
+  }
+  .kinds dt {
+    font-size: 1.05rem;
+  }
+  .kinds > div {
+    margin-bottom: 0.45rem;
+  }
+  .stop-top ~ .stop-right {
+    margin-top: 3.2rem;
   }
   .contact-form {
     grid-template-columns: 1fr 1fr;
@@ -488,6 +597,9 @@ dialog {
   margin-left: auto;
   width: min(42rem, 100%);
   height: 100dvh;
+  /* It takes the colours of the project's own board. */
+  background: var(--case-ground, var(--color-paper));
+  color: var(--case-ink, var(--color-ink));
   transform: translateX(100%);
   transition:
     transform 0.6s var(--ease-swift),
@@ -503,6 +615,198 @@ dialog {
 @starting-style {
   .panel[open] {
     transform: translateX(100%);
+  }
+}
+
+.case-close {
+  background: var(--case-ink);
+  color: var(--case-ground);
+}
+.case-live {
+  background: var(--case-copper);
+  color: var(--case-on-copper);
+}
+
+/* A part that prints in from the bottom up, like the objects on the board. */
+/* It waits unseen but unclipped, as a clipped element never counts as in view. */
+.printed:not(.is-in) {
+  opacity: 0;
+}
+.printed.is-in {
+  animation: print-in 0.7s var(--ease-swift) calc(var(--order, 0) * 110ms + 150ms) both;
+}
+@keyframes print-in {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* The facts, as three tiles. */
+.case-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+.case-tile {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  padding: 0.9rem 1rem 1.1rem;
+  border-top: 4px solid var(--case-copper);
+  border-radius: 10px;
+  background: var(--case-board);
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+.case-figure {
+  color: var(--case-copper);
+  font-size: clamp(1.5rem, 3.4vw, 2.1rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.case-kind {
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.case-kind .case-figure {
+  display: grid;
+  gap: 0.6rem;
+  font-size: 1.35rem;
+}
+.case-chip {
+  padding: 0.3rem 0.7rem;
+  border-radius: 6px;
+  background: var(--case-board);
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+@media (max-width: 479px) {
+  .case-tiles {
+    grid-template-columns: 1fr;
+  }
+  .case-tile:not(.case-kind) {
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 0.9rem;
+  }
+  .case-tile:not(.case-kind) .case-figure {
+    flex: none;
+    width: 6.5rem;
+  }
+}
+
+/* How it works: one trace running from pad to pad, switching sides each step. */
+.flow {
+  position: relative;
+  margin-top: 1.5rem;
+}
+.flow-steps {
+  display: grid;
+  gap: 2.75rem;
+}
+.flow-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.1rem;
+}
+.flow-step:nth-of-type(even) {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.flow-pad {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background: var(--case-copper);
+  color: var(--case-on-copper);
+  opacity: 0;
+  transform: scale(0.3);
+  transition:
+    transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 0.4s,
+    opacity 0.2s linear 0.4s;
+}
+.flow-number {
+  position: absolute;
+  top: -0.3rem;
+  left: -0.3rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--case-ink);
+  color: var(--case-ground);
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.flow-step:nth-of-type(even) .flow-number {
+  right: -0.3rem;
+  left: auto;
+}
+.flow-text {
+  flex: 1;
+  max-width: 24rem;
+  padding-top: 0.3rem;
+  opacity: 0;
+  transform: translateX(-0.75rem);
+  transition:
+    opacity 0.45s ease 0.55s,
+    transform 0.45s var(--ease-swift) 0.55s;
+}
+.flow-step:nth-of-type(even) .flow-text {
+  transform: translateX(0.75rem);
+}
+.flow-step.is-in .flow-pad,
+.flow-step.is-in .flow-text {
+  opacity: 1;
+  transform: none;
+}
+.flow-trace {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.flow-trace path {
+  fill: none;
+  stroke: var(--case-copper);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  transition: stroke-dashoffset 0.45s linear;
+}
+/* Once the trace is whole, a signal runs along it. */
+.flow-signal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--case-ink);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--case-ink) 28%, transparent);
+  offset-rotate: 0deg;
+  animation: flow-run 6s linear 0.9s infinite backwards;
+}
+@keyframes flow-run {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
   }
 }
 
@@ -524,5 +828,10 @@ dialog {
   *::after {
     animation: none !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+  .board-loading,
+  .board-loading line {
+    opacity: 1;
   }
 }

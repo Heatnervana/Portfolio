@@ -15,16 +15,14 @@ export const ContactStop = () => (
         <p className="mt-4 text-lg">
           Available for full-time roles, freelance, and collaborations.
         </p>
-        <p className="mt-4">
-          {profile.email ? (
+        {profile.email && (
+          <p className="mt-4">
             <a className="link break-all" href={`mailto:${profile.email}`}>
               {profile.email}
             </a>
-          ) : (
-            "Email: address not added"
-          )}
-        </p>
-        <SocialLinks className="mt-1" />
+          </p>
+        )}
+        <SocialLinks className={profile.email ? "mt-1" : "mt-4"} />
         <button
           type="button"
           className="btn btn-line mt-6"

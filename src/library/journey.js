@@ -16,6 +16,8 @@ const SWAP_SECONDS = 0.7;
 const listeners = new Set();
 let active = 0;
 let toolsOpen = false;
+// The stop the arrow keys are heading for, while the page is still on its way there.
+let aim = null;
 
 // Colours are blended as light, the way the 3D scene does it, so the page and the board match.
 const toLight = (hex) =>
@@ -63,6 +65,7 @@ function locate(sections) {
   return spans.length - 1;
 }
 
+let barColour = "";
 function paint(position) {
   const from = Math.floor(position);
   const to = Math.min(from + 1, stops.length - 1);
@@ -73,6 +76,12 @@ function paint(position) {
   root.setProperty("--ink", ink);
   root.setProperty("--copper", copper);
   root.setProperty("--along", position / (stops.length - 1));
+  // A phone's browser bar takes the same colour as the page under it.
+  const bar = toCss(ground);
+  if (bar !== barColour) {
+    barColour = bar;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bar);
+  }
 }
 
 const emit = () => listeners.forEach((listener) => listener());
@@ -90,6 +99,7 @@ export function startJourney() {
       const away = Math.abs(exact - i);
       panel.style.setProperty("--near", Math.max(0, 1 - away * 4).toFixed(3));
     });
+    if (aim !== null && Math.abs(exact - aim) < 0.02) aim = null;
     const next = Math.round(exact);
     if (next !== active) {
       active = next;
@@ -98,24 +108,62 @@ export function startJourney() {
     }
   };
 
+  // The left and right arrow keys go to the stop before and the stop after.
+  // Typing in the form and reading an opened project keep the arrows for themselves.
+  const onKey = (event) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (!step || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.target.closest?.("input, textarea, select, [contenteditable]")) return;
+    if (document.querySelector("dialog[open]")) return;
+    // Pressed again on the way, the next stop is counted from where the page is heading.
+    const to = Math.min(stops.length - 1, Math.max(0, (aim ?? active) + step));
+    if (to === (aim ?? active)) return;
+    event.preventDefault();
+    visit(stops[to].id);
+    aim = to;
+  };
+  // Scrolling by hand takes over from the keys.
+  const letGo = () => {
+    aim = null;
+  };
+
   const resize = new ResizeObserver(update);
   resize.observe(document.body);
   window.addEventListener("scroll", update, { passive: true });
   window.addEventListener("resize", update);
+  window.addEventListener("keydown", onKey);
+  window.addEventListener("wheel", letGo, { passive: true });
+  window.addEventListener("touchstart", letGo, { passive: true });
   update();
 
   return () => {
     resize.disconnect();
     window.removeEventListener("scroll", update);
     window.removeEventListener("resize", update);
+    window.removeEventListener("keydown", onKey);
+    window.removeEventListener("wheel", letGo);
+    window.removeEventListener("touchstart", letGo);
   };
 }
 
-export function setTools(open) {
+function showTools(open) {
   if (toolsOpen === open) return;
   toolsOpen = open;
   journey.toolsOpen = open;
   emit();
+}
+
+// Opened on purpose, the tools stay open until they are closed on purpose.
+let toolsPinned = false;
+export function setTools(open) {
+  toolsPinned = open;
+  showTools(open);
+}
+export const toggleTools = () => setTools(!(toolsPinned && toolsOpen));
+
+// Opened by pointing at the chip, they close again when the pointer leaves it.
+export function hoverTools(over) {
+  if (!toolsPinned) showTools(over);
 }
 
 function showProject(id) {
@@ -141,6 +189,7 @@ function showProject(id) {
 
 // Going to Projects always starts at the overview.
 export function visit(id) {
+  aim = null;
   if (id === stops[PROJECTS].id) showProject(null);
   scrollToStop(id);
 }

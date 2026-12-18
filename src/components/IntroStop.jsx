@@ -1,6 +1,6 @@
-import { ArrowDown, Cpu } from "lucide-react";
+import { ArrowDown, ChevronDown } from "lucide-react";
 import { aiTools, profile, statement } from "../data/site";
-import { setTools, useToolsOpen, visit } from "../library/journey";
+import { toggleTools, useToolsOpen, visit } from "../library/journey";
 import { Stop } from "./Stop";
 
 export const IntroStop = () => {
@@ -15,9 +15,11 @@ export const IntroStop = () => {
           type="button"
           className="role"
           aria-expanded={open}
-          onClick={() => setTools(!open)}
+          onClick={toggleTools}
         >
-          {profile.role}
+          <span className="role-text">{profile.role}</span>
+          {/* Shows that the role opens the list of AI tools. */}
+          <ChevronDown className="role-hint" strokeWidth={2.6} aria-hidden="true" />
         </button>
       }
       left={
@@ -31,15 +33,6 @@ export const IntroStop = () => {
             >
               See my projects
               <ArrowDown size={18} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              className="btn btn-line"
-              aria-expanded={open}
-              onClick={() => setTools(!open)}
-            >
-              <Cpu size={18} aria-hidden="true" />
-              {open ? "Hide my AI tools" : "Show my AI tools"}
             </button>
           </div>
           <p className="mt-6 flex items-center gap-3 font-semibold">
@@ -58,7 +51,7 @@ export const IntroStop = () => {
                   <li key={name}>
                     <span
                       aria-hidden="true"
-                      className="size-3.5 rounded-[3px] border-2 border-white"
+                      className="size-3.5 rounded-[3px] border-2 border-current"
                       style={{ background: color }}
                     />
                     {name}

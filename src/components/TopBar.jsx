@@ -22,7 +22,10 @@ export const TopBar = () => (
     </a>
     <div className="flex items-center gap-5">
       {github && (
-        <a className="link max-[25rem]:!hidden" href={github.url} target="_blank" rel="noreferrer">
+        <a
+          // On small phones the link makes way for the CV button, when there is one.
+          className={`link ${profile.cv ? "max-[25rem]:!hidden" : ""}`}
+          href={github.url} target="_blank" rel="noreferrer">
           GitHub
         </a>
       )}

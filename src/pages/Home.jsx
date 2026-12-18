@@ -26,9 +26,12 @@ export const Home = () => {
 
   return (
     <>
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
       <BoardScene />
       <TopBar />
-      <main className="relative">
+      <main id="main" tabIndex={-1} className="relative outline-none">
         <IntroStop />
         <ProjectsStop onOpen={setOpened} />
         <MethodStop />
@@ -38,7 +41,6 @@ export const Home = () => {
       <Rail />
       <ProjectPanel
         project={opened === null ? null : projects[opened]}
-        index={opened ?? 0}
         onClose={() => setOpened(null)}
       />
     </>

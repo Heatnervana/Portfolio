@@ -72,23 +72,13 @@ const detail = (project, next, onOpen) => ({
         <button type="button" className="btn btn-solid" onClick={onOpen}>
           See how it works
         </button>
-        {project.codeUrl && (
-          <a
-            className="btn btn-line"
-            href={project.codeUrl}
-            target="_blank"
-            rel="noreferrer"
-          >
-            View code
-          </a>
-        )}
       </div>
     </>
   ),
   right: (
     <>
       {project.kinds ? (
-        <dl>
+        <dl className="kinds">
           {project.kinds.map(({ name, detail }) => (
             <div key={name} className="mb-3">
               <dt className="text-xl leading-tight font-extrabold">{name}</dt>
